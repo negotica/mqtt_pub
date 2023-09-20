@@ -19,15 +19,16 @@ class ServiceProvider extends BaseServiceProvider
             ->needs('$host')
             ->giveConfig('mqtt_pub.host');
 
-          $this->app->when(MqttPub::class)
+        $this->app->when(MqttPub::class)
             ->needs('$port')
             ->giveConfig('mqtt_pub.port');
 
-        $this->app->bind('mqtt_pub', function ($app) {
-            $host = $app['config']->get('mqtt_pub.host');
-            $port = $app['config']->get('mqtt_pub.port');
+        $this->app->when(MqttPub::class)
+            ->needs('$throw_exceptions')
+            ->giveConfig('mqtt_pub.throw_exceptions');
 
-            return new MqttPub($host, $port);
+        $this->app->bind('mqtt_pub', function ($app) {
+            return $app->make(MqttPub::class);
         });
     }
 

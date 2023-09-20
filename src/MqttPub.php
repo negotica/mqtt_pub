@@ -9,11 +9,11 @@ class MqttPub
 {
     private $client;
 
-    public function __construct($host, $port)
+    public function __construct($host, $port, $throw_exceptions)
     {
         $this->client = Http::withOptions([
             'base_uri' => "http://$host:$port",
-        ]);
+        ])->throwIf($throw_exceptions);
     }
 
     public function publish(string $topic, string $message, int $qos = null, bool $retain = null): Response
