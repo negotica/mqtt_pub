@@ -1,0 +1,49 @@
+require('dotenv').config();
+const express = require('express');
+const mqtt = require('mqtt');
+
+const http_port = process.env.HTTP_PORT || 6788;
+const mqtt_host = process.env.MQTT_HOST || 'localhost';
+const mqtt_port = +process.env.MQTT_PORT || 1883;
+const mqtt_username = process.env.MQTT_USERNAME || '';
+const mqtt_password = process.env.MQTT_PASSWORD || '';
+const mqtt_default_qos = +process.env.MQTT_DEFAULT_QOS || 0;
+const mqtt_default_retain = process.env.MQTT_DEFAULT_RETAIN || false;
+
+const http_server = express();
+http_server.use(express.json());
+http_server.use(express.urlencoded({ extended: true }));
+
+const mqtt_client = mqtt.connect({
+    host: mqtt_host,
+    port: mqtt_port,
+    clientId: 'mqtt_pub_' + Math.random().toString(16).substring(2, 8),
+    reconnectPeriod: 1000,
+    username: mqtt_username,
+    password: mqtt_password,
+});
+mqtt_client.on('connect', () => console.log(`Mqtt connected to ${mqtt_host}:${mqtt_port}`));
+mqtt_client.on('error', console.error);
+
+http_server.post('/pub', (req, res) => {
+    const topic = req.body.topic;
+    const message = req.body.message;
+    const qos = +req.body.qos || mqtt_default_qos;
+    const retain = req.body.retain || mqtt_default_retain;
+
+    if (!topic || message == undefined) {
+        return res.status(422).end();
+    }
+    mqtt_client.publish(topic, message, { qos, retain }, (err) => {
+        res.status(err ? 500 : 200).end();
+    });
+});
+
+http_server.all('/ping', (req, res) => {
+    if (!mqtt_client.connected) {
+        return res.status(503).send('disconnected');
+    }
+    res.send('ok');
+});
+
+http_server.listen(http_port, () => console.log(`Listening on port ${http_port}`));
