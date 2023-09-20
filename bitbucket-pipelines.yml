@@ -1,0 +1,21 @@
+image: atlassian/default-image:3
+
+pipelines:
+  branches:
+    prod:
+      - step:
+          name: Build and push docker container
+          script:
+            - export IMAGE_NAME=negotica/mqtt_pub
+            - docker build -t $IMAGE_NAME .
+            - docker login --username $DOCKER_HUB_USERNAME --password $DOCKER_HUB_PASSWORD
+            - docker push $IMAGE_NAME
+          condition:
+            changesets:
+              includePaths:
+                - "index.js"
+                - "package*.json"
+          services:
+            - docker
+          caches:
+            - docker
