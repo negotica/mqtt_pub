@@ -27,10 +27,10 @@ mqtt_client.on('connect', () => console.log(`Mqtt connected to ${mqtt_host}:${mq
 mqtt_client.on('error', console.error);
 
 http_server.post('/pub',
-    body('topic').isString().notEmpty().trim(),
-    body('message').isString().exists().trim(),
-    body('qos').isIn([0, 1, 2]),
-    body('retain').isBoolean({ strict: true }),
+    body('topic').exists().isString().notEmpty().trim(),
+    body('message').exists().isString().trim(),
+    body('qos').optional().isIn([0, 1, 2]),
+    body('retain').optional().isBoolean({ strict: true }),
     (req, res) => {
         const errors = validationResult(req);
         if (!errors.isEmpty()) {
