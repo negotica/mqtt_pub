@@ -3,7 +3,7 @@
     "license": "MIT",
     "autoload": {
         "psr-4": {
-            "Negotica\\MqttPubLaravel\\": "src/"
+            "Negotica\\MqttPub\\": "src/"
         }
     },
     "authors": [
@@ -21,10 +21,10 @@
     "extra": {
         "laravel": {
             "providers": [
-                "Negotica\\MqttPubLaravel\\ServiceProvider"
+                "Negotica\\MqttPub\\ServiceProvider"
             ],
             "aliases": {
-                "MqttPub": "Negotica\\MqttPubLaravel\\Facades\\MqttPub"
+                "MqttPub": "Negotica\\MqttPub\\Facades\\MqttPub"
             }
         }
     },

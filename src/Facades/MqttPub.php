@@ -1,6 +1,6 @@
 <?php
 
-namespace Negotica\MqttPubLaravel\Facades;
+namespace Negotica\MqttPub\Facades;
 
 use Illuminate\Support\Facades\Facade;
 

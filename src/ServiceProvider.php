@@ -1,6 +1,6 @@
 <?php
 
-namespace Negotica\MqttPubLaravel;
+namespace Negotica\MqttPub;
 
 use Illuminate\Support\ServiceProvider as BaseServiceProvider;
 
@@ -14,6 +14,14 @@ class ServiceProvider extends BaseServiceProvider
     public function register()
     {
         $this->mergeConfigFrom(__DIR__.'/../config/mqtt_pub.php', 'mqtt_pub');
+
+        $this->app->when(MqttPub::class)
+            ->needs('$host')
+            ->giveConfig('mqtt_pub.host');
+
+          $this->app->when(MqttPub::class)
+            ->needs('$port')
+            ->giveConfig('mqtt_pub.port');
 
         $this->app->bind('mqtt_pub', function ($app) {
             $host = $app['config']->get('mqtt_pub.host');

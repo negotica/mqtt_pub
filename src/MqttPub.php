@@ -1,6 +1,6 @@
 <?php
 
-namespace Negotica\MqttPubLaravel;
+namespace Negotica\MqttPub;
 
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
