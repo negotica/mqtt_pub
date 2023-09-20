@@ -2,7 +2,7 @@
 
 Build:
 ```bash
-docker build -t negotica/mqtt_pub .
+docker build -t negotica/mqtt_pub docker
 ```
 
 Run:
