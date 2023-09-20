@@ -1,0 +1,32 @@
+{
+    "name": "negotica/mqtt_pub",
+    "autoload": {
+        "psr-4": {
+            "Negotica\\MqttPubLaravel\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Negotica Development Projects",
+            "email": "future@negotica.net"
+        }
+    ],
+    "require": {
+        "php": ">=7.4",
+        "guzzlehttp/guzzle": "^7.0",
+        "illuminate/http": ">=8.74",
+        "illuminate/support": ">=8.22"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Negotica\\MqttPubLaravel\\ServiceProvider"
+            ],
+            "aliases": {
+                "MqttPub": "Negotica\\MqttPubLaravel\\Facades\\MqttPub"
+            }
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
