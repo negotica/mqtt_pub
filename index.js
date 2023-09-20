@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const mqtt = require('mqtt');
+const { body, validationResult } = require('express-validator');
 
 const http_port = process.env.HTTP_PORT || 6788;
 const mqtt_host = process.env.MQTT_HOST || 'localhost';
@@ -25,19 +26,25 @@ const mqtt_client = mqtt.connect({
 mqtt_client.on('connect', () => console.log(`Mqtt connected to ${mqtt_host}:${mqtt_port}`));
 mqtt_client.on('error', console.error);
 
-http_server.post('/pub', (req, res) => {
-    const topic = req.body.topic;
-    const message = req.body.message;
-    const qos = +req.body.qos || mqtt_default_qos;
-    const retain = req.body.retain || mqtt_default_retain;
+http_server.post('/pub',
+    body('topic').isString().notEmpty().trim(),
+    body('message').isString().exists().trim(),
+    body('qos').isIn([0, 1, 2]),
+    body('retain').isBoolean({ strict: true }),
+    (req, res) => {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.status(422).send({ errors: errors.mapped() });
+        }
+        const topic = req.body.topic;
+        const message = req.body.message;
+        const qos = +req.body.qos || mqtt_default_qos;
+        const retain = req.body.retain || mqtt_default_retain;
 
-    if (!topic || message == undefined) {
-        return res.status(422).end();
-    }
-    mqtt_client.publish(topic, message, { qos, retain }, (err) => {
-        res.status(err ? 500 : 200).end();
+        mqtt_client.publish(topic, message, { qos, retain }, (err) => {
+            res.status(err ? 500 : 200).end();
+        });
     });
-});
 
 http_server.all('/ping', (req, res) => {
     if (!mqtt_client.connected) {
