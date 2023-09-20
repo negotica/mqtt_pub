@@ -1,5 +1,6 @@
 {
     "name": "negotica/mqtt_pub",
+    "license": "MIT",
     "autoload": {
         "psr-4": {
             "Negotica\\MqttPubLaravel\\": "src/"
