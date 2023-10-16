@@ -36,21 +36,33 @@ http_server.post('/pub',
         if (!errors.isEmpty()) {
             return res.status(422).send({ errors: errors.mapped() });
         }
+
+        if (!mqtt_client.connected) {
+            throw new Error('MQTT Client not connected');
+        }
+
         const topic = req.body.topic;
         const message = req.body.message;
         const qos = +req.body.qos || mqtt_default_qos;
         const retain = req.body.retain || mqtt_default_retain;
 
         mqtt_client.publish(topic, message, { qos, retain }, (err) => {
-            res.status(err ? 500 : 200).end();
+            if (err) {
+                return next(err);
+            }
+            res.json({});
         });
     });
 
 http_server.all('/ping', (req, res) => {
     if (!mqtt_client.connected) {
-        return res.status(503).send('disconnected');
+        throw new Error('MQTT Client not connected');
     }
     res.send('ok');
+});
+
+http_server.use((err, req, res, next) => {
+    res.status(500).json({ error: err.message, stack: err.stack });
 });
 
 http_server.listen(http_port, () => console.log(`Listening on port ${http_port}`));
