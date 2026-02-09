@@ -16,7 +16,7 @@ class MqttPub
         ])->throwIf($throw_exceptions);
     }
 
-    public function publish(string $topic, string|array $message, int $qos = null, bool $retain = null): Response
+    public function publish(string $topic, string|array $message, ?int $qos = null, ?bool $retain = null): Response
     {
         if (is_array($message)) {
             $message = json_encode($message);
